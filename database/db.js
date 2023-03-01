@@ -3,9 +3,9 @@ const { Pool } = require('pg');
 const poolPg = new Pool({
     user: 'postgres',
     host: 'localhost',
-    database: 'PostgresCab',
+    database: 'postgres',
     password: process.env.PGPASSWORD,
-    port: 5432,
+    port: 5455,
 })
 
 poolPg.connect((error)=>{
