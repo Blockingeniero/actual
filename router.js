@@ -38,7 +38,7 @@ router.get('/views/informacion.ejs', (req, res)=> {
 
     conexion.query('SELECT * FROM informacion order by id_informacion asc', (error, results)=>{
         if(error){
-            throw error;
+            return res.status(500).send('No se pudo consultar la base de datos');
         }else{
             res.render('informacion.ejs', {results:results.rows});
         }        
@@ -48,7 +48,7 @@ router.get('/views/caballos.ejs', (req, res)=> {
 
     conexion.query('SELECT * FROM Caballo', (error, results)=>{
         if(error){
-            throw error;
+            return res.status(500).send('No se pudo consultar la base de datos');
         }else{
             res.render('caballos.ejs', {results:results.rows});
         }        
@@ -58,7 +58,7 @@ router.get('/views/patrulla.ejs', (req, res)=> {
 
     conexion.query('SELECT * FROM patrulla', (error, results)=>{
         if(error){
-            throw error;
+            return res.status(500).send('No se pudo consultar la base de datos');
         }else{
             res.render('patrulla.ejs', {results:results.rows});
         }        
@@ -70,14 +70,15 @@ router.get('/edit/:id', (req, res)=> {
     console.log("Hemos entrado por el router y con id: " + id);
     conexion.query('SELECT * FROM informacion WHERE id_informacion =$1', [id], (error, results)=> {
         if(error){
-            console.log("Entramos en el error :" + error);
-            // throw error;
+            return res.sendStatus(500);
+            // return res.status(500).send('No se pudo consultar la base de datos');
         }else{
             console.log("La consulta fue bien:" + results.rowCount);
             const resultado = results.rows;
             for(let i=0; i<resultado.length; i++){
-                console.log(resultado[i]);
+                if (!resultado[i]) return res.sendStatus(404);
             }
+            if (!resultado.length) return res.sendStatus(404);
             res.render('edit.ejs', {curinformacion:resultado[0]});
         }     
     })
@@ -89,10 +90,6 @@ router.post('/savec', crud.savec)
 router.post('/savep', crud.savep)
 router.post('/updatej', crud.updatej)
 
-
-
-const port = process.env.PORT || 3000;
-router.listen(port, () => console.log(`Listening on port ${port}`));
 
 
 module.exports = router;
